@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía SQL - Base de Datos MoviFaturas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        nav {
+            background: #34495e;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        nav a:hover, nav a.active {
+            background: #3498db;
+            border-color: #2980b9;
+        }
+
+        .page {
+            display: none;
+            padding: 2rem;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .schema-section {
+            background: white;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        h3 {
+            color: #34495e;
+            margin: 2rem 0 1rem 0;
+            font-size: 1.4rem;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        h4 {
+            color: #2c3e50;
+            margin: 1.5rem 0 1rem 0;
+            font-size: 1.2rem;
+        }
+
+        .table-schema {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .table-schema th {
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .table-schema td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e1e1e1;
+        }
+
+        .table-schema tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-schema tr:hover {
+            background: #e3f2fd;
+        }
+
+        .sql-code {
+            background: #1a1a1a;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            border-left: 4px solid #3498db;
+            line-height: 1.4;
+        }
+
+        .sql-keyword {
+            color: #f92672;
+            font-weight: bold;
+        }
+
+        .sql-function {
+            color: #66d9ef;
+        }
+
+        .sql-string {
+            color: #a6e22e;
+        }
+
+        .sql-comment {
+            color: #75715e;
+        }
+
+        .example-section {
+            background: #e8f4f8;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            border-left: 4px solid #2980b9;
+        }
+
+        .exercise {
+            background: white;
+            border: 2px solid #e3f2fd;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .exercise h4 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .exercise h4::before {
+            content: "💡";
+            font-size: 1.2em;
+        }
+
+        .solution {
+            background: #f0f8f0;
+            border-left: 4px solid #27ae60;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border-radius: 0 8px 8px 0;
+            display: none;
+        }
+
+        .solution.show {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toggle-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .data-sample {
+            background: #fff3cd;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .module-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            border-left: 4px solid #6c757d;
+        }
+
+        .result-preview {
+            background: #e7f3ff;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            border-left: 4px solid #3498db;
+            font-family: 'Courier New', monospace;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #e1e1e1;
+        }
+
+        .pagination-btn {
+            background: #3498db;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .pagination-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .container {
+                margin: 0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .page {
+                padding: 1rem;
+            }
+            
+            .sql-code {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        .exercise-counter {
+            background: #3498db;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+
+        .syntax-block {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .syntax-line {
+            margin: 0.5rem 0;
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Guía Completa de SQL</h1>
+            <p class="subtitle">Base de Datos MoviFaturas - Aprende con Ejercicios Prácticos</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><a href="#esquema" class="nav-link active" data-page="esquema">Esquema BD</a></li>
+                <li><a href="#modulo1" class="nav-link" data-page="modulo1">Módulo 1: SELECT</a></li>
+                <li><a href="#modulo2" class="nav-link" data-page="modulo2">Módulo 2: WHERE</a></li>
+                <li><a href="#modulo3" class="nav-link" data-page="modulo3">Módulo 3: JOIN</a></li>
+                <li><a href="#modulo4" class="nav-link" data-page="modulo4">Módulo 4: Agregación</a></li>
+                <li><a href="#modulo5" class="nav-link" data-page="modulo5">Módulo 5: Subconsultas</a></li>
+            </ul>
+        </nav>
+
+        <!-- Página 1: Esquema de la Base de Datos -->
+        <section id="esquema" class="page active">
+            <div class="schema-section">
+                <h2>🎯 Esquema de la Base de Datos MoviFaturas</h2>
+                
+                <div class="module-info">
+                    <h4>📋 Descripción General</h4>
+                    <p>La base de datos MoviFaturas gestiona compañías telefónicas, clientes, tarifas, teléfonos y llamadas entre usuarios.</p>
+                </div>
+
+                <h3>🏗️ Estructura de Tablas</h3>
+                <table class="table-schema">
+                    <thead>
+                        <tr>
+                            <th>Tabla</th>
+                            <th>Descripción</th>
+                            <th>Campos Clave</th>
+                            <th>Registros</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>COMPAÑIA</strong></td>
+                            <td>Información de compañías telefónicas</td>
+                            <td>cif, nombre, web</td>
+                            <td>3 compañías</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TARIFA</strong></td>
+                            <td>Tarifas ofrecidas por cada compañía</td>
+                            <td>tarifa, compañia, descripcion, coste</td>
+                            <td>7 tarifas</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CLIENTE</strong></td>
+                            <td>Datos personales de clientes</td>
+                            <td>dni, nombre, f_nac, direccion, ciudad</td>
+                            <td>8 clientes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TELEFONO</strong></td>
+                            <td>Teléfonos contratados por clientes</td>
+                            <td>numero, f_contrato, tipo, puntos, tarifa</td>
+                            <td>10 teléfonos</td>
+                        </tr>
+                        <tr>
+                            <td><strong>LLAMADA</strong></td>
+                            <td>Registro histórico de llamadas</td>
+                            <td>tf_origen, tf_destino, fecha_hora, duracion</td>
+                            <td>30 llamadas</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>🔗 Relaciones entre Tablas</h3>
+                <div class="sql-code">
+<span class="sql-comment">-- Relaciones principales de la base de datos</span>
+<span class="sql-keyword">COMPAÑIA</span> (1) ----- (N) <span class="sql-keyword">TARIFA</span>
+<span class="sql-keyword">COMPAÑIA</span> (1) ----- (N) <span class="sql-keyword">TELEFONO</span>
+<span class="sql-keyword">CLIENTE</span> (1) ----- (N) <span class="sql-keyword">TELEFONO</span>
+<span class="sql-keyword">TARIFA</span> (1) ----- (N) <span class="sql-keyword">TELEFONO</span>
+<span class="sql-keyword">TELEFONO</span> (1) ----- (N) <span class="sql-keyword">LLAMADA</span> (como origen)
+<span class="sql-keyword">TELEFONO</span> (1) ----- (N) <span class="sql-keyword">LLAMADA</span> (como destino)
+                </div>
+
+                <h3>📊 Datos de Ejemplo</h3>
+                <div class="data-sample">
+                    <h4>Compañías Disponibles:</h4>
+                    <ul>
+                        <li><strong>Kietostar</strong> (A00000001) - 4 teléfonos</li>
+                        <li><strong>Aotra</strong> (B00000002) - 2 teléfonos</li>
+                        <li><strong>Petafón</strong> (C00000003) - 3 teléfonos</li>
+                    </ul>
+                </div>
+
+                <div class="pagination">
+                    <span></span>
+                    <a href="#modulo1" class="pagination-btn nav-link" data-page="modulo1">
+                        Siguiente: Módulo 1 - SELECT →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 2: Módulo 1 - SELECT -->
+        <section id="modulo1" class="page">
+            <div class="schema-section">
+                <h2>📝 Módulo 1: Consultas SELECT Básicas</h2>
+                
+                <div class="module-info">
+                    <h4>🎯 Objetivos de Aprendizaje</h4>
+                    <p>Aprender a recuperar datos específicos de tablas usando SELECT, proyectar columnas y entender la estructura básica de consultas SQL.</p>
+                </div>
+
+                <h3>⚡ Sintaxis Básica</h3>
+                <div class="syntax-block">
+                    <div class="syntax-line"><strong>SELECT básico:</strong> Recuperar columnas específicas</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> columna1, columna2, columna3
+<span class="sql-keyword">FROM</span> nombre_tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>SELECT * :</strong> Recuperar todas las columnas</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> nombre_tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Alias de columnas:</strong> Renombrar columnas en el resultado</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> columna1 <span class="sql-keyword">AS</span> alias1, columna2 <span class="sql-keyword">AS</span> alias2
+<span class="sql-keyword">FROM</span> nombre_tabla;
+                    </div>
+                </div>
+
+                <h3>🔍 Ejemplos Prácticos</h3>
+
+                <div class="example-section">
+                    <h4>Ejemplo 1.1: Consultar todos los clientes</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> CLIENTE;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Muestra todos los campos de los 8 clientes (dni, nombre, f_nac, direccion, cp, ciudad, provincia)
+                    </div>
+                </div>
+
+                <div class="example-section">
+                    <h4>Ejemplo 1.2: Consultar solo nombres y ciudades de clientes</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre, ciudad
+<span class="sql-keyword">FROM</span> CLIENTE;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Muestra solo el nombre y ciudad de cada cliente
+                    </div>
+                </div>
+
+                <h3>💪 Ejercicios Prácticos</h3>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1.1 <span class="exercise-counter">SELECT básico</span></h4>
+                    <p><strong>Enunciado:</strong> Obtener una lista con todos los números de teléfono y sus fechas de contrato.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Deberías obtener 10 registros mostrando numero y f_contrato
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex1_1')">Ver Solución SQL</button>
+                    <div id="ex1_1" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> numero, f_contrato
+<span class="sql-keyword">FROM</span> TELEFONO;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1.2 <span class="exercise-counter">Columnas específicas</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar el nombre, web y CIF de todas las compañías telefónicas.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 3 compañías: Kietostar, Aotra, Petafón con sus respectivos CIF y webs
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex1_2')">Ver Solución SQL</button>
+                    <div id="ex1_2" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre, web, cif
+<span class="sql-keyword">FROM</span> COMPAÑIA;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1.3 <span class="exercise-counter">Todas las tarifas</span></h4>
+                    <p><strong>Enunciado:</strong> Listar todas las tarifas disponibles con su descripción y coste.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 7 tarifas con sus descripciones y costes entre 0.15 y 0.25
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex1_3')">Ver Solución SQL</button>
+                    <div id="ex1_3" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tarifa, descripcion, coste
+<span class="sql-keyword">FROM</span> TARIFA;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1.4 <span class="exercise-counter">Datos de llamadas</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar todas las llamadas registradas con teléfono origen, destino y duración.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 30 llamadas con tf_origen, tf_destino y duracion
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex1_4')">Ver Solución SQL</button>
+                    <div id="ex1_4" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tf_origen, tf_destino, duracion
+<span class="sql-keyword">FROM</span> LLAMADA;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 1.5 <span class="exercise-counter">Información completa clientes</span></h4>
+                    <p><strong>Enunciado:</strong> Obtener toda la información disponible de los clientes.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 8 clientes con todos sus datos personales
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex1_5')">Ver Solución SQL</button>
+                    <div id="ex1_5" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> CLIENTE;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <a href="#esquema" class="pagination-btn nav-link" data-page="esquema">
+                        ← Anterior: Esquema BD
+                    </a>
+                    <a href="#modulo2" class="pagination-btn nav-link" data-page="modulo2">
+                        Siguiente: Módulo 2 - WHERE →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 3: Módulo 2 - WHERE -->
+        <section id="modulo2" class="page">
+            <div class="schema-section">
+                <h2>🔍 Módulo 2: Filtrado con WHERE</h2>
+                
+                <div class="module-info">
+                    <h4>🎯 Objetivos de Aprendizaje</h4>
+                    <p>Aprender a filtrar registros usando condiciones con WHERE, operadores de comparación, BETWEEN, LIKE, IN y manejo de fechas.</p>
+                </div>
+
+                <h3>⚡ Operadores en WHERE</h3>
+                <div class="syntax-block">
+                    <div class="syntax-line"><strong>Operadores de comparación:</strong> =, !=, <, <=, >, >=</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">WHERE</span> columna = valor;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>BETWEEN:</strong> Filtrar entre rangos de valores</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">WHERE</span> columna <span class="sql-keyword">BETWEEN</span> valor1 <span class="sql-keyword">AND</span> valor2;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>LIKE:</strong> Búsqueda por patrones de texto</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">WHERE</span> columna <span class="sql-keyword">LIKE</span> 'patrón%';
+                    </div>
+                    
+                    <div class="syntax-line"><strong>IN:</strong> Filtrar por lista de valores</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">WHERE</span> columna <span class="sql-keyword">IN</span> (valor1, valor2, valor3);
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Condiciones con fechas:</strong> Usando EXTRACT</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">WHERE</span> <span class="sql-function">EXTRACT</span>(<span class="sql-keyword">YEAR</span> <span class="sql-keyword">FROM</span> fecha) = 2006;
+                    </div>
+                </div>
+
+                <h3>🔍 Ejemplos Prácticos</h3>
+
+                <div class="example-section">
+                    <h4>Ejemplo 2.1: Clientes de Jaén</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre, ciudad, provincia
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">WHERE</span> provincia = <span class="sql-string">'Jaén'</span>;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Ramón Martínez Sabina | Úbeda | Jaén
+                    </div>
+                </div>
+
+                <div class="example-section">
+                    <h4>Ejemplo 2.2: Teléfonos contratados en 2006</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> numero, f_contrato, tipo
+<span class="sql-keyword">FROM</span> TELEFONO
+<span class="sql-keyword">WHERE</span> <span class="sql-function">EXTRACT</span>(<span class="sql-keyword">YEAR</span> <span class="sql-keyword">FROM</span> f_contrato) = 2006;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> 654789789, 654234234, 654345345 (contratados en 2006)
+                    </div>
+                </div>
+
+                <h3>💪 Ejercicios Prácticos</h3>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2.1 <span class="exercise-counter">Filtro por provincia</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar todos los clientes que viven en La Coruña.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 2 clientes: Ricardo Reyes Neruda y Rita Martínez de Castro
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex2_1')">Ver Solución SQL</button>
+                    <div id="ex2_1" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre, ciudad, provincia
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">WHERE</span> provincia = <span class="sql-string">'La Coruña'</span>;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2.2 <span class="exercise-counter">Tarifas económicas</span></h4>
+                    <p><strong>Enunciado:</strong> Obtener las tarifas que cuestan menos de 0.20€ por minuto.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 3 tarifas: dúo (0.20), familiar (0.15), dúo (0.15)
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex2_2')">Ver Solución SQL</button>
+                    <div id="ex2_2" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tarifa, descripcion, coste
+<span class="sql-keyword">FROM</span> TARIFA
+<span class="sql-keyword">WHERE</span> coste < 0.20;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2.3 <span class="exercise-counter">Teléfonos con contrato</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar los teléfonos que son de tipo 'C' (contrato).</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 6 teléfonos de tipo contrato
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex2_3')">Ver Solución SQL</button>
+                    <div id="ex2_3" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> numero, tipo, f_contrato
+<span class="sql-keyword">FROM</span> TELEFONO
+<span class="sql-keyword">WHERE</span> tipo = <span class="sql-string">'C'</span>;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2.4 <span class="exercise-counter">Llamadas largas</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar las llamadas que duraron más de 10 minutos (600 segundos).</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 5 llamadas con duración mayor a 600 segundos
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex2_4')">Ver Solución SQL</button>
+                    <div id="ex2_4" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tf_origen, tf_destino, duracion
+<span class="sql-keyword">FROM</span> LLAMADA
+<span class="sql-keyword">WHERE</span> duracion > 600;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 2.5 <span class="exercise-counter">Clientes años específicos</span></h4>
+                    <p><strong>Enunciado:</strong> Buscar clientes nacidos en 1973 o 1985.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 2 clientes nacidos en esos años
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex2_5')">Ver Solución SQL</button>
+                    <div id="ex2_5" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre, f_nac
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">WHERE</span> <span class="sql-function">EXTRACT</span>(<span class="sql-keyword">YEAR</span> <span class="sql-keyword">FROM</span> f_nac) <span class="sql-keyword">IN</span> (1973, 1985);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <a href="#modulo1" class="pagination-btn nav-link" data-page="modulo1">
+                        ← Anterior: Módulo 1 - SELECT
+                    </a>
+                    <a href="#modulo3" class="pagination-btn nav-link" data-page="modulo3">
+                        Siguiente: Módulo 3 - JOIN →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 4: Módulo 3 - JOIN -->
+        <section id="modulo3" class="page">
+            <div class="schema-section">
+                <h2>🔗 Módulo 3: Uniones entre Tablas (JOIN)</h2>
+                
+                <div class="module-info">
+                    <h4>🎯 Objetivos de Aprendizaje</h4>
+                    <p>Aprender a combinar datos de múltiples tablas usando INNER JOIN para relacionar información entre diferentes entidades.</p>
+                </div>
+
+                <h3>⚡ INNER JOIN</h3>
+                <div class="syntax-block">
+                    <div class="syntax-line"><strong>INNER JOIN básico:</strong> Combinar dos tablas</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tabla1.columna, tabla2.columna
+<span class="sql-keyword">FROM</span> tabla1
+<span class="sql-keyword">INNER JOIN</span> tabla2 <span class="sql-keyword">ON</span> tabla1.id = tabla2.tabla1_id;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Múltiples JOINs:</strong> Combinar tres o más tablas</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> t1.columna, t2.columna, t3.columna
+<span class="sql-keyword">FROM</span> tabla1 t1
+<span class="sql-keyword">INNER JOIN</span> tabla2 t2 <span class="sql-keyword">ON</span> t1.id = t2.tabla1_id
+<span class="sql-keyword">INNER JOIN</span> tabla3 t3 <span class="sql-keyword">ON</span> t2.id = t3.tabla2_id;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Alias de tablas:</strong> Simplificar nombres de tablas largos</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> c.nombre, t.numero
+<span class="sql-keyword">FROM</span> CLIENTE c
+<span class="sql-keyword">INNER JOIN</span> TELEFONO t <span class="sql-keyword">ON</span> c.dni = t.cliente;
+                    </div>
+                </div>
+
+                <h3>🔍 Ejemplos Prácticos</h3>
+
+                <div class="example-section">
+                    <h4>Ejemplo 3.1: Teléfonos con información de cliente</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> t.numero, c.nombre <span class="sql-keyword">AS</span> cliente, co.nombre <span class="sql-keyword">AS</span> compañia
+<span class="sql-keyword">FROM</span> TELEFONO t
+<span class="sql-keyword">INNER JOIN</span> CLIENTE c <span class="sql-keyword">ON</span> t.cliente = c.dni
+<span class="sql-keyword">INNER JOIN</span> COMPAÑIA co <span class="sql-keyword">ON</span> t.compañia = co.cif;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> 10 teléfonos con nombre del cliente y compañía
+                    </div>
+                </div>
+
+                <div class="example-section">
+                    <h4>Ejemplo 3.2: Llamadas con clientes origen y destino</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> 
+    co.nombre <span class="sql-keyword">AS</span> cliente_origen,
+    cd.nombre <span class="sql-keyword">AS</span> cliente_destino,
+    l.duracion
+<span class="sql-keyword">FROM</span> LLAMADA l
+<span class="sql-keyword">INNER JOIN</span> TELEFONO to <span class="sql-keyword">ON</span> l.tf_origen = to.numero
+<span class="sql-keyword">INNER JOIN</span> TELEFONO td <span class="sql-keyword">ON</span> l.tf_destino = td.numero
+<span class="sql-keyword">INNER JOIN</span> CLIENTE co <span class="sql-keyword">ON</span> to.cliente = co.dni
+<span class="sql-keyword">INNER JOIN</span> CLIENTE cd <span class="sql-keyword">ON</span> td.cliente = cd.dni;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> 30 llamadas mostrando nombres de clientes origen y destino
+                    </div>
+                </div>
+
+                <h3>💪 Ejercicios Prácticos</h3>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3.1 <span class="exercise-counter">JOIN básico</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar cada teléfono con el nombre de su cliente y la tarifa que tiene contratada.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 10 teléfonos con nombre del cliente y tipo de tarifa
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex3_1')">Ver Solución SQL</button>
+                    <div id="ex3_1" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> t.numero, c.nombre, t.tarifa
+<span class="sql-keyword">FROM</span> TELEFONO t
+<span class="sql-keyword">INNER JOIN</span> CLIENTE c <span class="sql-keyword">ON</span> t.cliente = c.dni;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3.2 <span class="exercise-counter">Información completa tarifas</span></h4>
+                    <p><strong>Enunciado:</strong> Listar todas las tarifas con el nombre de la compañía que las ofrece.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> 7 tarifas con el nombre de cada compañía
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex3_2')">Ver Solución SQL</button>
+                    <div id="ex3_2" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> t.tarifa, t.descripcion, t.coste, c.nombre <span class="sql-keyword">AS</span> compañia
+<span class="sql-keyword">FROM</span> TARIFA t
+<span class="sql-keyword">INNER JOIN</span> COMPAÑIA c <span class="sql-keyword">ON</span> t.compañia = c.cif;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3.3 <span class="exercise-counter">Llamadas entre compañías</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar llamadas donde origen y destino son de compañías diferentes.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Llamadas entre teléfonos de distintas compañías
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex3_3')">Ver Solución SQL</button>
+                    <div id="ex3_3" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> 
+    l.tf_origen, l.tf_destino, 
+    co.nombre <span class="sql-keyword">AS</span> compañia_origen,
+    cd.nombre <span class="sql-keyword">AS</span> compañia_destino
+<span class="sql-keyword">FROM</span> LLAMADA l
+<span class="sql-keyword">INNER JOIN</span> TELEFONO to <span class="sql-keyword">ON</span> l.tf_origen = to.numero
+<span class="sql-keyword">INNER JOIN</span> TELEFONO td <span class="sql-keyword">ON</span> l.tf_destino = td.numero
+<span class="sql-keyword">INNER JOIN</span> COMPAÑIA co <span class="sql-keyword">ON</span> to.compañia = co.cif
+<span class="sql-keyword">INNER JOIN</span> COMPAÑIA cd <span class="sql-keyword">ON</span> td.compañia = cd.cif
+<span class="sql-keyword">WHERE</span> to.compañia != td.compañia;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3.4 <span class="exercise-counter">Teléfonos con puntos altos</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar teléfonos que tienen más de 10,000 puntos con el nombre del cliente.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Teléfonos con alta puntuación y sus clientes
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex3_4')">Ver Solución SQL</button>
+                    <div id="ex3_4" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> t.numero, c.nombre, t.puntos
+<span class="sql-keyword">FROM</span> TELEFONO t
+<span class="sql-keyword">INNER JOIN</span> CLIENTE c <span class="sql-keyword">ON</span> t.cliente = c.dni
+<span class="sql-keyword">WHERE</span> t.puntos > 10000;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 3.5 <span class="exercise-counter">Llamadas con tarifa información</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar llamadas con información de la tarifa del teléfono origen.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Llamadas con detalles de tarifa del origen
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex3_5')">Ver Solución SQL</button>
+                    <div id="ex3_5" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> 
+    l.tf_origen, l.tf_destino, l.duracion,
+    t.tarifa, tar.descripcion, tar.coste
+<span class="sql-keyword">FROM</span> LLAMADA l
+<span class="sql-keyword">INNER JOIN</span> TELEFONO t <span class="sql-keyword">ON</span> l.tf_origen = t.numero
+<span class="sql-keyword">INNER JOIN</span> TARIFA tar <span class="sql-keyword">ON</span> t.tarifa = tar.tarifa <span class="sql-keyword">AND</span> t.compañia = tar.compañia;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <a href="#modulo2" class="pagination-btn nav-link" data-page="modulo2">
+                        ← Anterior: Módulo 2 - WHERE
+                    </a>
+                    <a href="#modulo4" class="pagination-btn nav-link" data-page="modulo4">
+                        Siguiente: Módulo 4 - Agregación →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 5: Módulo 4 - Agregación -->
+        <section id="modulo4" class="page">
+            <div class="schema-section">
+                <h2>📊 Módulo 4: Funciones de Agregación</h2>
+                
+                <div class="module-info">
+                    <h4>🎯 Objetivos de Aprendizaje</h4>
+                    <p>Aprender a usar funciones de agregación (COUNT, SUM, AVG, MAX, MIN) con GROUP BY y HAVING para análisis de datos.</p>
+                </div>
+
+                <h3>⚡ Funciones de Agregación</h3>
+                <div class="syntax-block">
+                    <div class="syntax-line"><strong>COUNT:</strong> Contar registros</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">FROM</span> tabla;
+<span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(columna) <span class="sql-keyword">FROM</span> tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>SUM:</strong> Sumar valores numéricos</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">SUM</span>(columna) <span class="sql-keyword">FROM</span> tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>AVG:</strong> Calcular promedio</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">AVG</span>(columna) <span class="sql-keyword">FROM</span> tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>MAX/MIN:</strong> Encontrar valores máximo y mínimo</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">MAX</span>(columna), <span class="sql-function">MIN</span>(columna) <span class="sql-keyword">FROM</span> tabla;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>GROUP BY:</strong> Agrupar resultados</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> columna, <span class="sql-function">COUNT</span>(*)
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">GROUP BY</span> columna;
+                    </div>
+                    
+                    <div class="syntax-line"><strong>HAVING:</strong> Filtrar grupos</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> columna, <span class="sql-function">COUNT</span>(*)
+<span class="sql-keyword">FROM</span> tabla
+<span class="sql-keyword">GROUP BY</span> columna
+<span class="sql-keyword">HAVING</span> <span class="sql-function">COUNT</span>(*) > 5;
+                    </div>
+                </div>
+
+                <h3>🔍 Ejemplos Prácticos</h3>
+
+                <div class="example-section">
+                    <h4>Ejemplo 4.1: Número de teléfonos por compañía</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> c.nombre, <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">AS</span> total_telefonos
+<span class="sql-keyword">FROM</span> TELEFONO t
+<span class="sql-keyword">INNER JOIN</span> COMPAÑIA c <span class="sql-keyword">ON</span> t.compañia = c.cif
+<span class="sql-keyword">GROUP BY</span> c.nombre;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Kietostar: 4, Aotra: 2, Petafón: 3 teléfonos
+                    </div>
+                </div>
+
+                <div class="example-section">
+                    <h4>Ejemplo 4.2: Duración total de llamadas por cliente</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> c.nombre, <span class="sql-function">SUM</span>(l.duracion) <span class="sql-keyword">AS</span> duracion_total
+<span class="sql-keyword">FROM</span> CLIENTE c
+<span class="sql-keyword">INNER JOIN</span> TELEFONO t <span class="sql-keyword">ON</span> c.dni = t.cliente
+<span class="sql-keyword">INNER JOIN</span> LLAMADA l <span class="sql-keyword">ON</span> t.numero = l.tf_origen
+<span class="sql-keyword">GROUP BY</span> c.nombre;
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Cada cliente con la suma total de segundos de llamadas
+                    </div>
+                </div>
+
+                <h3>💪 Ejercicios Prácticos</h3>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4.1 <span class="exercise-counter">Conteo básico</span></h4>
+                    <p><strong>Enunciado:</strong> Contar cuántos clientes hay en cada provincia.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Conteo de clientes agrupados por provincia
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex4_1')">Ver Solución SQL</button>
+                    <div id="ex4_1" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> provincia, <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">AS</span> total_clientes
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">GROUP BY</span> provincia;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4.2 <span class="exercise-counter">Promedio de puntos</span></h4>
+                    <p><strong>Enunciado:</strong> Calcular el promedio de puntos de los teléfonos por tipo.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Promedio de puntos para teléfonos tipo 'T' y 'C'
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex4_2')">Ver Solución SQL</button>
+                    <div id="ex4_2" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> tipo, <span class="sql-function">AVG</span>(puntos) <span class="sql-keyword">AS</span> promedio_puntos
+<span class="sql-keyword">FROM</span> TELEFONO
+<span class="sql-keyword">GROUP BY</span> tipo;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4.3 <span class="exercise-counter">Máxima duración</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar la llamada de mayor duración.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> La llamada con máxima duración (2045 segundos)
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex4_3')">Ver Solución SQL</button>
+                    <div id="ex4_3" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">MAX</span>(duracion) <span class="sql-keyword">AS</span> maxima_duracion
+<span class="sql-keyword">FROM</span> LLAMADA;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4.4 <span class="exercise-counter">Clientes con muchas llamadas</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar clientes que han realizado más de 3 llamadas.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Clientes con 4 o más llamadas realizadas
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex4_4')">Ver Solución SQL</button>
+                    <div id="ex4_4" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> c.nombre, <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">AS</span> total_llamadas
+<span class="sql-keyword">FROM</span> CLIENTE c
+<span class="sql-keyword">INNER JOIN</span> TELEFONO t <span class="sql-keyword">ON</span> c.dni = t.cliente
+<span class="sql-keyword">INNER JOIN</span> LLAMADA l <span class="sql-keyword">ON</span> t.numero = l.tf_origen
+<span class="sql-keyword">GROUP BY</span> c.nombre
+<span class="sql-keyword">HAVING</span> <span class="sql-function">COUNT</span>(*) > 3;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 4.5 <span class="exercise-counter">Suma de costes</span></h4>
+                    <p><strong>Enunciado:</strong> Calcular el coste total de todas las llamadas asumiendo 0.15€ por minuto.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Coste total en euros de todas las llamadas
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex4_5')">Ver Solución SQL</button>
+                    <div id="ex4_5" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">SUM</span>(duracion) * 0.15 / 60 <span class="sql-keyword">AS</span> coste_total
+<span class="sql-keyword">FROM</span> LLAMADA;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <a href="#modulo3" class="pagination-btn nav-link" data-page="modulo3">
+                        ← Anterior: Módulo 3 - JOIN
+                    </a>
+                    <a href="#modulo5" class="pagination-btn nav-link" data-page="modulo5">
+                        Siguiente: Módulo 5 - Subconsultas →
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página 6: Módulo 5 - Subconsultas -->
+        <section id="modulo5" class="page">
+            <div class="schema-section">
+                <h2>🎯 Módulo 5: Subconsultas</h2>
+                
+                <div class="module-info">
+                    <h4>🎯 Objetivos de Aprendizaje</h4>
+                    <p>Aprender a usar subconsultas en WHERE, SELECT y FROM, consultas correlacionadas y operadores EXISTS, NOT EXISTS.</p>
+                </div>
+
+                <h3>⚡ Tipos de Subconsultas</h3>
+                <div class="syntax-block">
+                    <div class="syntax-line"><strong>Subconsulta en WHERE con IN:</strong> Filtrar por lista de valores</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla1
+<span class="sql-keyword">WHERE</span> columna <span class="sql-keyword">IN</span> (<span class="sql-keyword">SELECT</span> columna <span class="sql-keyword">FROM</span> tabla2);
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Subconsulta con comparación:</strong> Comparar con un valor único</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla1
+<span class="sql-keyword">WHERE</span> columna = (<span class="sql-keyword">SELECT</span> <span class="sql-function">MAX</span>(columna) <span class="sql-keyword">FROM</span> tabla2);
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Subconsultas correlacionadas:</strong> Referenciar tabla externa</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> tabla1 t1
+<span class="sql-keyword">WHERE</span> <span class="sql-function">EXISTS</span> (
+    <span class="sql-keyword">SELECT</span> 1 
+    <span class="sql-keyword">FROM</span> tabla2 t2 
+    <span class="sql-keyword">WHERE</span> t2.columna = t1.columna
+);
+                    </div>
+                    
+                    <div class="syntax-line"><strong>Subconsulta en SELECT:</strong> Calcular valores por fila</div>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> columna1,
+    (<span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*) <span class="sql-keyword">FROM</span> tabla2) <span class="sql-keyword">AS</span> total
+<span class="sql-keyword">FROM</span> tabla1;
+                    </div>
+                </div>
+
+                <h3>🔍 Ejemplos Prácticos</h3>
+
+                <div class="example-section">
+                    <h4>Ejemplo 5.1: Clientes con tarifa "dúo"</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">WHERE</span> dni <span class="sql-keyword">IN</span> (
+    <span class="sql-keyword">SELECT</span> cliente
+    <span class="sql-keyword">FROM</span> TELEFONO
+    <span class="sql-keyword">WHERE</span> tarifa = <span class="sql-string">'dúo'</span>
+);
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> Ramón Martínez Sabina, Rita Martínez de Castro
+                    </div>
+                </div>
+
+                <div class="example-section">
+                    <h4>Ejemplo 5.2: Teléfono con más puntos</h4>
+                    <div class="sql-code">
+<span class="sql-keyword">SELECT</span> numero, puntos
+<span class="sql-keyword">FROM</span> TELEFONO
+<span class="sql-keyword">WHERE</span> puntos = (
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">MAX</span>(puntos)
+    <span class="sql-keyword">FROM</span> TELEFONO
+);
+                    </div>
+                    <div class="result-preview">
+                        <strong>Resultado:</strong> 666456456 con 56280 puntos
+                    </div>
+                </div>
+
+                <h3>💪 Ejercicios Prácticos</h3>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5.1 <span class="exercise-counter">Subconsulta con IN</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar clientes que han realizado llamadas de más de 20 minutos.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Clientes con llamadas mayores a 1200 segundos
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex5_1')">Ver Solución SQL</button>
+                    <div id="ex5_1" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> <span class="sql-function">DISTINCT</span> nombre
+<span class="sql-keyword">FROM</span> CLIENTE
+<span class="sql-keyword">WHERE</span> dni <span class="sql-keyword">IN</span> (
+    <span class="sql-keyword">SELECT</span> t.cliente
+    <span class="sql-keyword">FROM</span> TELEFONO t
+    <span class="sql-keyword">INNER JOIN</span> LLAMADA l <span class="sql-keyword">ON</span> t.numero = l.tf_origen
+    <span class="sql-keyword">WHERE</span> l.duracion > 1200
+);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5.2 <span class="exercise-counter">Subconsulta con comparación</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar la llamada más larga del mes de octubre de 2006.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> La llamada con máxima duración en octubre 2006
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex5_2')">Ver Solución SQL</button>
+                    <div id="ex5_2" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> *
+<span class="sql-keyword">FROM</span> LLAMADA
+<span class="sql-keyword">WHERE</span> duracion = (
+    <span class="sql-keyword">SELECT</span> <span class="sql-function">MAX</span>(duracion)
+    <span class="sql-keyword">FROM</span> LLAMADA
+    <span class="sql-keyword">WHERE</span> <span class="sql-function">EXTRACT</span>(<span class="sql-keyword">MONTH</span> <span class="sql-keyword">FROM</span> fecha_hora) = 10
+    <span class="sql-keyword">AND</span> <span class="sql-function">EXTRACT</span>(<span class="sql-keyword">YEAR</span> <span class="sql-keyword">FROM</span> fecha_hora) = 2006
+);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5.3 <span class="exercise-counter">EXISTS</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar clientes que tienen teléfonos con tarifa "autónomos".</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Clientes con tarifa de autónomos
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex5_3')">Ver Solución SQL</button>
+                    <div id="ex5_3" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre
+<span class="sql-keyword">FROM</span> CLIENTE c
+<span class="sql-keyword">WHERE</span> <span class="sql-function">EXISTS</span> (
+    <span class="sql-keyword">SELECT</span> 1
+    <span class="sql-keyword">FROM</span> TELEFONO t
+    <span class="sql-keyword">WHERE</span> t.cliente = c.dni
+    <span class="sql-keyword">AND</span> t.tarifa = <span class="sql-string">'autónomos'</span>
+);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5.4 <span class="exercise-counter">NOT EXISTS</span></h4>
+                    <p><strong>Enunciado:</strong> Encontrar clientes que no han realizado ninguna llamada.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Clientes sin llamadas realizadas
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex5_4')">Ver Solución SQL</button>
+                    <div id="ex5_4" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> nombre
+<span class="sql-keyword">FROM</span> CLIENTE c
+<span class="sql-keyword">WHERE</span> <span class="sql-function">NOT EXISTS</span> (
+    <span class="sql-keyword">SELECT</span> 1
+    <span class="sql-keyword">FROM</span> TELEFONO t
+    <span class="sql-keyword">INNER JOIN</span> LLAMADA l <span class="sql-keyword">ON</span> t.numero = l.tf_origen
+    <span class="sql-keyword">WHERE</span> t.cliente = c.dni
+);
+                        </div>
+                    </div>
+                </div>
+
+                <div class="exercise">
+                    <h4>Ejercicio 5.5 <span class="exercise-counter">Subconsulta en SELECT</span></h4>
+                    <p><strong>Enunciado:</strong> Mostrar cada teléfono y cuántas llamadas ha recibido.</p>
+                    <div class="result-preview">
+                        <strong>Resultado esperado:</strong> Teléfonos con el conteo de llamadas recibidas
+                    </div>
+                    <button class="toggle-btn" onclick="toggleSolution('ex5_5')">Ver Solución SQL</button>
+                    <div id="ex5_5" class="solution">
+                        <div class="sql-code">
+<span class="sql-keyword">SELECT</span> 
+    numero,
+    (
+        <span class="sql-keyword">SELECT</span> <span class="sql-function">COUNT</span>(*)
+        <span class="sql-keyword">FROM</span> LLAMADA l
+        <span class="sql-keyword">WHERE</span> l.tf_destino = t.numero
+    ) <span class="sql-keyword">AS</span> llamadas_recibidas
+<span class="sql-keyword">FROM</span> TELEFONO t;
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <a href="#modulo4" class="pagination-btn nav-link" data-page="modulo4">
+                        ← Anterior: Módulo 4 - Agregación
+                    </a>
+                    <span></span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Navegación entre páginas
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remover active de todos los enlaces
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                // Añadir active al enlace clickeado
+                this.classList.add('active');
+                
+                // Ocultar todas las páginas
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                // Mostrar la página objetivo
+                const targetPage = this.getAttribute('data-page');
+                document.getElementById(targetPage).classList.add('active');
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            });
+        });
+
+        // Mostrar/ocultar soluciones
+        function toggleSolution(id) {
+            const solution = document.getElementById(id);
+            solution.classList.toggle('show');
+        }
+
+        // Sintax highlighting para código SQL
+        function highlightSQL() {
+            document.querySelectorAll('.sql-code').forEach(codeBlock => {
+                let code = codeBlock.innerHTML;
+                
+                // Palabras clave SQL
+                const keywords = [
+                    'SELECT', 'FROM', 'WHERE', 'INSERT', 'UPDATE', 'DELETE', 'CREATE', 
+                    'DROP', 'TABLE', 'ALTER', 'INNER', 'JOIN', 'LEFT', 'RIGHT', 'OUTER',
+                    'ON', 'AS', 'AND', 'OR', 'NOT', 'IN', 'BETWEEN', 'LIKE', 'IS', 'NULL',
+                    'GROUP BY', 'HAVING', 'ORDER BY', 'ASC', 'DESC', 'DISTINCT', 'EXISTS',
+                    'COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'EXTRACT', 'YEAR', 'MONTH', 'HOUR'
+                ];
+                
+                keywords.forEach(keyword => {
+                    const regex = new RegExp(`\\b${keyword}\\b`, 'gi');
+                    code = code.replace(regex, `<span class="sql-keyword">${keyword}</span>`);
+                });
+                
+                // Funciones SQL
+                const functions = ['COUNT', 'SUM', 'AVG', 'MAX', 'MIN', 'EXTRACT'];
+                functions.forEach(func => {
+                    const regex = new RegExp(`\\b${func}\\(`, 'gi');
+                    code = code.replace(regex, `<span class="sql-function">${func}</span>(`);
+                });
+                
+                // Strings
+                code = code.replace(/'[^']*'/g, '<span class="sql-string">$&</span>');
+                
+                // Comentarios
+                code = code.replace(/--.*$/gm, '<span class="sql-comment">$&</span>');
+                
+                codeBlock.innerHTML = code;
+            });
+        }
+
+        // Ejecutar cuando se cargue la página
+        document.addEventListener('DOMContentLoaded', function() {
+            highlightSQL();
+        });
+    </script>
+</body>
+</html>
